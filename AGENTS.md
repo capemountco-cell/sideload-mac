@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the Sideload marketing page in `src/routes/index.tsx` with its static app preview; there is no app installation logic on the website.
+- Keep visual tokens and the supplied 700px responsive rules in `src/styles.css`; scope content-box sizing to the marketing page to preserve the reference HTML geometry despite Tailwind's reset.
+- Load Google Fonts through the root head links; keep the download destination in one shared constant for all Mac download links.
