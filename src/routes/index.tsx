@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import screenshot from "../assets/sideload-app-screenshot.png.asset.json";
+import screenshot from "../assets/sideload-mac.png.asset.json";
 
 const downloadUrl = "https://github.com/capemountco-cell/mailboxapp/releases/latest/download/Sideload.dmg";
 const description = "Pick an .ipa file, choose your Apple ID, and Sideload installs it. No jailbreak, no developer tools, nothing to set up.";
@@ -37,15 +37,14 @@ function Index() {
 
       <section className="panel-wrap frame">
         <div className="panel flex justify-center">
-          <div className="phone-frame">
-            <img
-              src={screenshot.url}
-              alt="Sideload app with an app picked and ready to install"
-              width={1260}
-              height={2370}
-              fetchPriority="high"
-            />
-          </div>
+          <img
+            className="mac-screenshot"
+            src={screenshot.url}
+            alt="Sideload for Mac with an app picked and ready to install on all iPhones"
+            width={1560}
+            height={1302}
+            fetchPriority="high"
+          />
         </div>
       </section>
 

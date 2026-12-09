@@ -177,7 +177,6 @@
   --sideload-panel: oklch(0.496911233 0.102145199 162.775522752);
   --sideload-glow-top: oklch(0.723007132 0.166133635 142.714507065);
   --sideload-glow-bottom: oklch(0.674917787 0.169003338 143.095873151);
-  --sideload-black: oklch(0.177637772 0.000000007 89.875562840);
 }
 body { margin: 0; }
 .sideload-page { background: var(--background); color: var(--sideload-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; }
@@ -204,8 +203,7 @@ body { margin: 0; }
 .free-note { margin: 0; font-size: 14px; color: var(--sideload-muted); }
 .panel-wrap { padding: 0 24px; }
 .panel { border-radius: 6px; padding: clamp(24px, 6vw, 96px) clamp(16px, 4vw, 48px); background: radial-gradient(40% 50% at 85% 15%, var(--sideload-glow-top) 0%, transparent 70%), radial-gradient(30% 35% at 15% 85%, var(--sideload-glow-bottom) 0%, transparent 70%), var(--sideload-panel); }
-.phone-frame { width: 320px; max-width: 100%; flex-shrink: 0; box-sizing: border-box; border: 5px solid var(--sideload-black); border-radius: 44px; background: var(--sideload-black); box-shadow: 0 24px 60px oklch(0 0 0 / 22%); }
-.phone-frame img { display: block; width: 100%; height: auto; border-radius: 39px; }
+.mac-screenshot { display: block; width: 100%; max-width: 560px; height: auto; }
 .feat { padding: 48px 24px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .feature-title { font-family: var(--font-serif); font-size: 24px; }
 .feature-copy { font-size: 15px; color: var(--sideload-muted); }
@@ -233,7 +231,6 @@ body { margin: 0; }
   .ctas a { justify-content:center; }
   .panel-wrap { padding:0 12px!important; }
   .panel { padding:20px 12px!important; }
-  .phone-frame { width:260px; }
   .feat { padding:40px 20px!important; }
   .how-in { padding:56px 20px!important; }
   .how-in h2 { margin-bottom:24px!important; }
