@@ -661,6 +661,12 @@ pub fn with_pairing_file(ipa: &Path, pairing: &[u8], mailbox_key: Option<&str>) 
     Ok(out_path)
 }
 
+/// A path inside the app as a zip entry name: always "/" between folders (Windows uses "\",
+/// which an iPhone doesn't read as a folder).
+fn zip_path(rel: &Path) -> String {
+    rel.components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/")
+}
+
 /// Packs an installed app folder (`Something.app`) into an .ipa, so the iPhone version of
 /// Sideload can renew itself: it signs and installs its own copy again.
 ///
@@ -679,7 +685,7 @@ pub fn pack_app(app_dir: &Path, out: &Path) -> Result<(), String> {
     let mut stack = vec![app_dir.to_path_buf()];
     while let Some(dir) = stack.pop() {
         let rel = dir.strip_prefix(app_dir).map_err(|e| e.to_string())?;
-        let zdir = format!("Payload/{name}/{}", rel.to_string_lossy());
+        let zdir = format!("Payload/{name}/{}", zip_path(rel));
         writer
             .add_directory(zdir.trim_end_matches('/').to_string() + "/", options)
             .map_err(|e| e.to_string())?;
@@ -692,7 +698,7 @@ pub fn pack_app(app_dir: &Path, out: &Path) -> Result<(), String> {
             } else if kind.is_file() {
                 let rel = path.strip_prefix(app_dir).map_err(|e| e.to_string())?;
                 writer
-                    .start_file(format!("Payload/{name}/{}", rel.to_string_lossy()), options)
+                    .start_file(format!("Payload/{name}/{}", zip_path(rel)), options)
                     .map_err(|e| e.to_string())?;
                 let mut bytes = Vec::new();
                 std::fs::File::open(&path)
