@@ -166,3 +166,11 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Sideload for Windows
+
+The app itself is in [`sideload/`](sideload): `engine` (signs an .ipa with the user's Apple ID and installs it over the cable) and `windows` (the Windows app: one window, Windows' built-in WebView2). Pushing to `main` builds `Sideload.exe` on a Windows runner and publishes it as the latest release, which the site's [/pc](https://sideload-mac.lovable.app/pc) page links to.
+
+On the PC the iPhone is reached through Apple's own driver, which the free Apple Devices app from the Microsoft Store (or iTunes) installs; Sideload tells the user when it's missing.
+
+Build it yourself on Windows: `cd sideload && cargo build --release -p sideload-windows` (needs Rust with the MSVC toolchain).

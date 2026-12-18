@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sideload</title>
+<style>
+:root { --green:#0E5A47; --green-dark:#0A4334; --dot:#7BC96F; --ink:#1C2421; --ink2:#4E5955; --muted:#5E6965; --line:#E3E7E5; --field:#D9DEDB; --band:#F4F6F5; --bad:#B3261E; --bad-bg:#FCEEEE; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--band); color:var(--ink); font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+main { max-width:560px; margin:0 auto; padding:24px 20px 28px; display:flex; flex-direction:column; gap:14px; }
+header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:4px; }
+.logo { font-family:Georgia,"Times New Roman",serif; font-size:30px; font-weight:500; letter-spacing:-0.02em; color:var(--green); }
+.logo span { color:var(--dot); }
+.sub { font-size:14px; color:var(--muted); }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+.card h2 { margin:0; font-size:15px; font-weight:600; display:flex; align-items:center; gap:10px; }
+.num { width:24px; height:24px; border-radius:50%; background:var(--band); color:var(--green); font-size:13px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ok .num { background:var(--green); color:#fff; }
+.hint { margin:0; font-size:13.5px; color:var(--ink2); }
+.warn { background:#FFF6E5; border-color:#F2D9A6; }
+button, .button { font:inherit; font-weight:600; border-radius:6px; min-height:44px; padding:0 18px; cursor:pointer; border:1px solid var(--ink); background:#fff; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+button.primary, .button.primary { background:var(--green); border-color:var(--green); color:#fff; }
+button.primary:hover:not(:disabled), .button.primary:hover { background:var(--green-dark); }
+button:disabled { opacity:.45; cursor:default; }
+button.link { border:0; background:none; min-height:0; padding:0; color:var(--green); font-weight:600; text-decoration:underline; }
+.big { min-height:52px; font-size:17px; width:100%; }
+input[type=email], input[type=password], input[type=text] { font:inherit; width:100%; min-height:44px; padding:0 12px; border:1px solid var(--field); border-radius:6px; background:#fff; color:var(--ink); }
+input:focus { outline:2px solid var(--green); outline-offset:1px; }
+label.check { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink2); }
+.row { display:flex; align-items:center; gap:12px; }
+.grow { flex:1; min-width:0; }
+.name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.meta { font-size:13.5px; color:var(--muted); }
+.icon { width:52px; height:52px; border-radius:12px; background:var(--band); border:1px solid var(--line); flex-shrink:0; object-fit:cover; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--muted); font-size:20px; }
+.drop { border:1.5px dashed var(--field); border-radius:8px; padding:16px; }
+.drop.over { border-color:var(--green); background:#EEF7F1; }
+.devices { display:flex; flex-direction:column; gap:6px; }
+.devices label { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--field); border-radius:6px; cursor:pointer; }
+.devices label:has(input:checked) { border-color:var(--green); background:#F2F8F4; }
+.bar { height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+.bar div { height:100%; width:0; background:var(--green); transition:width .3s; }
+.bar.indeterminate div { width:30%; animation:slide 1.2s ease-in-out infinite; }
+@keyframes slide { from { margin-left:-30%; } to { margin-left:100%; } }
+.error { background:var(--bad-bg); border-color:#F0C4C1; color:#5C1712; }
+.done { background:#EEF7F1; border-color:#BFE0CB; }
+ol { margin:0; padding-left:20px; font-size:14px; color:var(--ink2); }
+ol li + li { margin-top:4px; }
+.code { font-size:24px; letter-spacing:.3em; text-align:center; font-variant-numeric:tabular-nums; }
+footer { font-size:12.5px; color:var(--muted); text-align:center; }
+[hidden] { display:none !important; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--dot); display:inline-block; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="logo">Sideload<span>.</span></span>
+    <span class="sub">for Windows</span>
+  </header>
+
+  <!-- Apple's iPhone driver is missing -->
+  <section id="setup" class="card warn" hidden>
+    <h2>First, one free app from Microsoft</h2>
+    <p class="hint">Windows needs Apple's iPhone driver to talk to your iPhone. It comes with the free <b>Apple Devices</b> app (iTunes works too). Install it, then come back here.</p>
+    <div class="row">
+      <a class="button primary" href="https://apps.microsoft.com/detail/9np83lwlpz9k" target="_blank" rel="noopener">Get Apple Devices</a>
+      <button id="recheck">I've installed it</button>
+    </div>
+  </section>
+
+  <!-- 1. iPhone -->
+  <section id="phone" class="card">
+    <h2><span class="num">1</span> Plug in your iPhone</h2>
+    <div id="noPhone">
+      <p class="hint" id="noPhoneText">Use a cable that carries data. Unlock the iPhone and tap <b>Trust</b> if it asks.</p>
+    </div>
+    <div id="deviceList" class="devices" hidden></div>
+  </section>
+
+  <!-- 2. App -->
+  <section id="appCard" class="card">
+    <h2><span class="num">2</span> Choose the app</h2>
+    <div id="drop" class="drop row">
+      <div id="appIcon" class="icon">?</div>
+      <div class="grow">
+        <div class="name" id="appName">No app chosen</div>
+        <div class="meta" id="appMeta">Drop an .ipa file here, or press Choose.</div>
+      </div>
+      <button id="choose">Choose…</button>
+      <input id="file" type="file" accept=".ipa" hidden>
+    </div>
+  </section>
+
+  <!-- 3. Apple ID -->
+  <section id="account" class="card">
+    <h2><span class="num">3</span> Your Apple ID</h2>
+    <div id="savedAccount" class="row" hidden>
+      <div class="grow"><div class="name" id="savedId"></div><div class="meta">Saved on this PC</div></div>
+      <button class="link" id="changeAccount">Sign out</button>
+    </div>
+    <div id="accountFields">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input id="appleId" type="email" placeholder="Apple ID email" autocomplete="username">
+        <input id="password" type="password" placeholder="Apple ID password" autocomplete="current-password">
+        <label class="check"><input id="remember" type="checkbox" checked> Remember on this PC</label>
+      </div>
+      <p class="hint" style="margin-top:8px">Any Apple ID works, free or paid. It's only sent to Apple.</p>
+    </div>
+  </section>
+
+  <button id="install" class="primary big" disabled>Install</button>
+
+  <!-- Working -->
+  <section id="working" class="card" hidden>
+    <div class="row"><span class="dot"></span><div class="grow" id="status">Starting…</div></div>
+    <div class="bar indeterminate" id="bar"><div></div></div>
+    <button id="cancel" class="link" style="align-self:flex-start">Cancel</button>
+  </section>
+
+  <!-- Apple's code -->
+  <section id="codeCard" class="card" hidden>
+    <h2>Enter the code from Apple</h2>
+    <p class="hint" id="codeTo">Apple sent a 6-digit code to your Apple devices.</p>
+    <input id="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <div class="row">
+      <button id="sendCode" class="primary grow">Continue</button>
+      <button id="resend">Send a new code</button>
+    </div>
+  </section>
+
+  <!-- Done -->
+  <section id="doneCard" class="card done" hidden>
+    <h2>Installed on your iPhone</h2>
+    <p class="hint">Before it opens the first time, on the iPhone:</p>
+    <ol>
+      <li>Settings → General → <b>VPN &amp; Device Management</b> → tap your Apple ID → <b>Trust</b>.</li>
+      <li>Settings → Privacy &amp; Security → <b>Developer Mode</b> → turn it on (the iPhone restarts, then tap Turn On).</li>
+    </ol>
+    <p class="hint">With a free Apple ID the app works for 7 days. Install it again here to renew.</p>
+    <button id="again">Done</button>
+  </section>
+
+  <!-- Failed -->
+  <section id="failCard" class="card error" hidden>
+    <h2>That didn't work</h2>
+    <p class="hint" id="failText" style="color:inherit"></p>
+    <button id="retry">Try again</button>
+  </section>
+
+  <footer>Apps signed with a free Apple ID need re-installing every 7 days.</footer>
+</main>
+
+<script>
+const token = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, { ...opts, headers: { "x-sideload-token": token, ...(opts.headers || {}) } });
+  let body = {};
+  try { body = await r.json(); } catch {}
+  if (!r.ok) throw new Error(body.error || `Sideload stopped answering (${r.status}).`);
+  return body;
+};
+
+let state = { service: true, apple_id: null, password_saved: false, job: { phase: "idle" } };
+let devices = [];
+let app = null;           // the chosen app's info
+let uploading = false;
+let usingSaved = false;   // the saved Apple ID is used (no fields)
+let lastPhase = "idle";
+
+function selectedUdids() {
+  return [...document.querySelectorAll('input[name="device"]:checked')].flatMap((i) => i.value === "all" ? devices.map((d) => d.udid) : [i.value]);
+}
+
+function render() {
+  const job = state.job || { phase: "idle" };
+  const busy = job.phase === "working" || job.phase === "code";
+  $("setup").hidden = state.service !== false;
+
+  // iPhone
+  const havePhone = devices.length > 0;
+  $("phone").classList.toggle("ok", havePhone);
+  $("noPhone").hidden = havePhone;
+  $("deviceList").hidden = !havePhone;
+  $("noPhoneText").innerHTML = state.service === false
+    ? "Install Apple Devices first (above), then plug in your iPhone."
+    : "Use a cable that carries data. Unlock the iPhone and tap <b>Trust</b> if it asks. Looking…";
+
+  // App
+  $("appCard").classList.toggle("ok", !!app);
+
+  // Account
+  const saved = state.apple_id && state.password_saved;
+  if (saved && !usingSaved && !$("appleId").value && !$("password").value) usingSaved = true;
+  if (!saved) usingSaved = false;
+  $("savedAccount").hidden = !usingSaved;
+  $("accountFields").hidden = usingSaved;
+  $("savedId").textContent = state.apple_id || "";
+  const accountReady = usingSaved || ($("appleId").value.includes("@") && $("password").value.length > 0);
+  $("account").classList.toggle("ok", accountReady);
+
+  // Install button
+  $("install").hidden = busy || job.phase === "done" || job.phase === "failed";
+  $("install").disabled = !(app && accountReady && havePhone && !uploading);
+  $("install").textContent = app ? `Install ${app.name || "app"}` : "Install";
+  for (const id of ["phone", "appCard", "account"]) $(id).style.opacity = busy ? 0.55 : 1;
+  for (const el of document.querySelectorAll("#phone input, #appCard button, #account input, #account button")) el.disabled = busy;
+
+  // Progress, code, result
+  $("working").hidden = job.phase !== "working";
+  $("status").textContent = job.status || "Working…";
+  const bar = $("bar");
+  bar.classList.toggle("indeterminate", job.progress == null);
+  bar.firstElementChild.style.width = job.progress == null ? "" : `${Math.round(job.progress * 100)}%`;
+  $("codeCard").hidden = job.phase !== "code";
+  if (job.phase === "code") {
+    $("codeTo").textContent = (job.code_retry ? "That code didn't work. " : "") + `Apple sent a 6-digit code to ${job.code_to || "your Apple devices"}.`;
+    if (lastPhase !== "code") { $("code").value = ""; setTimeout(() => $("code").focus(), 50); }
+  }
+  $("doneCard").hidden = job.phase !== "done";
+  $("failCard").hidden = job.phase !== "failed";
+  $("failText").textContent = job.error || "Something went wrong.";
+  lastPhase = job.phase;
+}
+
+function renderDevices() {
+  const list = $("deviceList");
+  const previous = new Set(selectedUdids());
+  list.innerHTML = "";
+  const options = devices.length > 1 ? [{ udid: "all", name: `All ${devices.length} iPhones` }, ...devices] : devices;
+  options.forEach((d, i) => {
+    const label = document.createElement("label");
+    const input = Object.assign(document.createElement("input"), { type: "radio", name: "device", value: d.udid });
+    input.checked = previous.size ? previous.has(d.udid) || (d.udid === "all" && previous.size > 1) : i === 0;
+    const text = document.createElement("span");
+    text.className = "grow";
+    text.textContent = d.name + (d.wifi ? " (Wi-Fi)" : "");
+    label.append(input, text);
+    list.append(label);
+  });
+  if (!list.querySelector("input:checked") && list.querySelector("input")) list.querySelector("input").checked = true;
+}
+
+async function refreshState() {
+  try { state = await api("/api/state"); } catch {}
+  render();
+}
+
+async function refreshDevices() {
+  if (["working", "code"].includes(state.job?.phase)) return;
+  try {
+    const r = await api("/api/devices");
+    if (typeof r.service === "boolean") state.service = r.service;
+    const next = r.devices || [];
+    if (JSON.stringify(next) !== JSON.stringify(devices)) { devices = next; renderDevices(); }
+  } catch {}
+  render();
+}
+
+async function useFile(file) {
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".ipa")) { showAppError("Choose an .ipa file (an iPhone app)."); return; }
+  uploading = true;
+  $("appName").textContent = file.name;
+  $("appMeta").textContent = "Reading the app…";
+  $("appIcon").textContent = "…";
+  render();
+  try {
+    app = await api(`/api/ipa?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file, headers: { "content-type": "application/octet-stream" } });
+    $("appName").textContent = app.name || file.name;
+    const mb = !app.size ? "" : app.size < 1048576 ? `${Math.max(1, Math.round(app.size / 1024))} KB` : `${(app.size / 1048576).toFixed(1)} MB`;
+    $("appMeta").textContent = [app.version && `Version ${app.version}`, mb].filter(Boolean).join(" · ") || file.name;
+    const icon = $("appIcon");
+    if (app.has_icon) {
+      const img = Object.assign(document.createElement("img"), { className: "icon", alt: "", src: `/api/icon?t=${token}&v=${Date.now()}` });
+      img.id = "appIcon";
+      icon.replaceWith(img);
+    } else {
+      icon.textContent = (app.name || "?").slice(0, 1).toUpperCase();
+    }
+  } catch (e) {
+    app = null;
+    showAppError(e.message);
+  }
+  uploading = false;
+  render();
+}
+
+function showAppError(message) {
+  const icon = $("appIcon");
+  if (icon.tagName === "IMG") { const div = Object.assign(document.createElement("div"), { className: "icon", id: "appIcon" }); icon.replaceWith(div); }
+  $("appIcon").textContent = "!";
+  $("appName").textContent = "Couldn't use that file";
+  $("appMeta").textContent = message;
+}
+
+$("choose").onclick = () => $("file").click();
+$("file").onchange = (e) => { useFile(e.target.files[0]); e.target.value = ""; };
+const drop = $("drop");
+["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop" || e.target === document.documentElement) drop.classList.remove("over"); }));
+document.addEventListener("drop", (e) => { if (!["working", "code"].includes(state.job?.phase)) useFile(e.dataTransfer.files[0]); });
+
+$("appleId").oninput = $("password").oninput = render;
+$("changeAccount").onclick = async () => {
+  usingSaved = false;
+  await api("/api/forget", { method: "POST" }).catch(() => {});
+  $("appleId").value = ""; $("password").value = "";
+  await refreshState();
+  $("appleId").focus();
+};
+$("recheck").onclick = () => { refreshState(); refreshDevices(); };
+
+$("install").onclick = async () => {
+  const body = usingSaved
+    ? { apple_id: state.apple_id, password: "", remember: true, udids: selectedUdids() }
+    : { apple_id: $("appleId").value.trim(), password: $("password").value, remember: $("remember").checked, udids: selectedUdids() };
+  try {
+    await api("/api/install", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
+    $("password").value = "";
+  } catch (e) {
+    state.job = { phase: "failed", error: e.message };
+  }
+  await refreshState();
+};
+const sendCode = () => {
+  const code = $("code").value.replace(/\D/g, "");
+  if (code.length < 6) { $("code").focus(); return; }
+  api("/api/reply", { method: "POST", body: JSON.stringify({ code }), headers: { "content-type": "application/json" } }).then(refreshState);
+};
+$("sendCode").onclick = sendCode;
+$("code").onkeydown = (e) => { if (e.key === "Enter") sendCode(); };
+$("resend").onclick = () => api("/api/reply", { method: "POST", body: JSON.stringify({ resend: true }), headers: { "content-type": "application/json" } }).then(refreshState);
+$("cancel").onclick = () => api("/api/cancel", { method: "POST" }).then(refreshState);
+$("again").onclick = $("retry").onclick = () => api("/api/cancel", { method: "POST" }).then(refreshState);
+
+refreshState();
+refreshDevices();
+setInterval(refreshState, 1000);
+setInterval(refreshDevices, 4000);
+</script>
+</body>
+</html>

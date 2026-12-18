@@ -1,18 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import screenshot from "../assets/sideload-mac.png.asset.json";
 
-const downloadUrl = "https://github.com/capemountco-cell/mailboxapp/releases/latest/download/Sideload.dmg";
-const description = "Pick an .ipa file, choose your Apple ID, and Sideload installs it. No jailbreak, no developer tools, nothing to set up.";
+const downloadUrl =
+  "https://github.com/capemountco-cell/mailboxapp/releases/latest/download/Sideload.dmg";
+const description =
+  "Pick an .ipa file, choose your Apple ID, and Sideload installs it. No jailbreak, no developer tools, nothing to set up.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "Sideload — Download" },
-    { name: "description", content: description },
-    { property: "og:title", content: "Sideload — Download" },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Sideload — Download" },
+      { name: "description", content: description },
+      { property: "og:title", content: "Sideload — Download" },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
@@ -20,19 +24,38 @@ function Index() {
   return (
     <div className="sideload-page">
       <header className="hdr frame flex flex-wrap items-center justify-between gap-4">
-        <span className="logo">Sideload<span>.</span></span>
+        <span className="logo">
+          Sideload<span>.</span>
+        </span>
         <nav className="nav flex flex-wrap gap-8">
-          <a href="#how">How it works</a><a href="#features">Features</a><a href="#download">Download</a>
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
         </nav>
-        <a className="btn hdr-btn flex items-center" href={downloadUrl}>Download for Mac</a>
+        <a className="btn hdr-btn flex items-center" href={downloadUrl}>
+          Download for Mac
+        </a>
       </header>
 
       <section className="hero frame flex flex-col items-center text-center gap-6">
-        <div className="badge flex items-center"><span className="new">New</span><span className="badge-copy">Install on every connected iPhone at once</span></div>
-        <h1>Put <em>any</em> app on<br />your iPhone. <em>Yours.</em></h1>
+        <div className="badge flex items-center">
+          <span className="new">New</span>
+          <span className="badge-copy">Install on every connected iPhone at once</span>
+        </div>
+        <h1>
+          Put <em>any</em> app on <br />
+          your iPhone. <em>Yours.</em>
+        </h1>
         <p className="lede">{description}</p>
-        <div id="download" className="ctas hero-ctas flex flex-wrap justify-center gap-3"><a className="btn flex items-center gap-2.5" href={downloadUrl}>Download for Mac</a></div>
+        <div id="download" className="ctas hero-ctas flex flex-wrap justify-center gap-3">
+          <a className="btn flex items-center gap-2.5" href={downloadUrl}>
+            Download for Mac
+          </a>
+        </div>
         <p className="free-note">Free. Needs a Mac and a free Apple ID.</p>
+        <p className="free-note">
+          On a Windows PC? <Link to="/pc">Get Sideload for Windows</Link>.
+        </p>
       </section>
 
       <section className="panel-wrap frame">
@@ -49,24 +72,59 @@ function Index() {
       </section>
 
       <section id="features" className="feat frame grid gap-6">
-        <div className="flex flex-col gap-1"><span className="feature-title">Your own Apple ID</span><span className="feature-copy">Free or paid. Saved accounts, picked from a list.</span></div>
-        <div className="flex flex-col gap-1"><span className="feature-title">Every iPhone at once</span><span className="feature-copy">Install on one connected phone, or all of them.</span></div>
-        <div className="flex flex-col gap-1"><span className="feature-title">See what you picked</span><span className="feature-copy">The app's icon shows up as soon as it's loaded.</span></div>
+        <div className="flex flex-col gap-1">
+          <span className="feature-title">Your own Apple ID</span>
+          <span className="feature-copy">Free or paid. Saved accounts, picked from a list.</span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="feature-title">Every iPhone at once</span>
+          <span className="feature-copy">Install on one connected phone, or all of them.</span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="feature-title">See what you picked</span>
+          <span className="feature-copy">The app's icon shows up as soon as it's loaded.</span>
+        </div>
       </section>
 
       <section id="how" className="how">
         <div className="how-in frame">
-          <h2>Three steps. <em>That's it.</em></h2>
+          <h2>
+            Three steps. <em>That's it.</em>
+          </h2>
           <div className="steps grid gap-5">
-            <div className="how-card flex flex-col gap-2.5"><span>Step 1</span><h3>Install Sideload on your Mac</h3><p>Open the download and drag Sideload to Applications.</p></div>
-            <div className="how-card flex flex-col gap-2.5"><span>Step 2</span><h3>Plug in your iPhone</h3><p>Use a cable that carries data. Sideload finds it by itself.</p></div>
-            <div className="how-card flex flex-col gap-2.5"><span>Step 3</span><h3>Pick an app, click Install</h3><p>Choose an .ipa, pick your Apple ID and Sideload does the rest.</p></div>
+            <div className="how-card flex flex-col gap-2.5">
+              <span>Step 1</span>
+              <h3>Install Sideload on your Mac</h3>
+              <p>Open the download and drag Sideload to Applications.</p>
+            </div>
+            <div className="how-card flex flex-col gap-2.5">
+              <span>Step 2</span>
+              <h3>Plug in your iPhone</h3>
+              <p>Use a cable that carries data. Sideload finds it by itself.</p>
+            </div>
+            <div className="how-card flex flex-col gap-2.5">
+              <span>Step 3</span>
+              <h3>Pick an app, click Install</h3>
+              <p>Choose an .ipa, pick your Apple ID and Sideload does the rest.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="final frame flex flex-col items-center text-center gap-6"><h2>Ready when <em>you</em> are.</h2><div className="ctas flex flex-wrap justify-center gap-3"><a className="btn flex items-center" href={downloadUrl}>Download for Mac</a></div></section>
-      <footer className="foot frame flex flex-wrap justify-between gap-3"><span>Sideload</span><span>Apps signed with a free Apple ID need re-installing every 7 days.</span></footer>
+      <section className="final frame flex flex-col items-center text-center gap-6">
+        <h2>
+          Ready when <em>you</em> are.
+        </h2>
+        <div className="ctas flex flex-wrap justify-center gap-3">
+          <a className="btn flex items-center" href={downloadUrl}>
+            Download for Mac
+          </a>
+        </div>
+      </section>
+      <footer className="foot frame flex flex-wrap justify-between gap-3">
+        <span>Sideload</span>
+        <span>Apps signed with a free Apple ID need re-installing every 7 days.</span>
+      </footer>
     </div>
   );
 }

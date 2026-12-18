@@ -1,0 +1,15 @@
+# Sideload: the engine (shared by every version) and the Windows app.
+# The Mac app's Swift code still lives in the mailboxapp repository.
+[workspace]
+resolver = "2"
+members = ["engine", "windows"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+
+# idevice with one change: its lockdown session no longer asks the iPhone's version before
+# starting, which the iPhone refuses over a network connection (see engine/vendor/idevice, StartSession).
+[patch.crates-io]
+idevice = { path = "engine/vendor/idevice" }

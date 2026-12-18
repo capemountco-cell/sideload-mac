@@ -1,0 +1,95 @@
+name: Sideload for Windows
+
+on:
+  push:
+    paths:
+      - "sideload/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Test, build & publish Sideload.exe
+    runs-on: windows-latest
+    timeout-minutes: 45
+    # Needed only to publish Sideload.exe as a GitHub release from main.
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: sideload
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sideload/target
+          key: sideload-windows-${{ hashFiles('sideload/Cargo.lock', 'sideload/**/*.rs', 'sideload/**/Cargo.toml') }}
+          restore-keys: sideload-windows-
+
+      - name: Run engine tests
+        run: cargo test --release --locked -p sideload-engine
+
+      # MSVC (the runner's default) links Microsoft's WebView2 loader into the program, so
+      # Sideload.exe is one file with nothing to install beside it.
+      - name: Build Sideload.exe
+        run: |
+          cargo build --release --locked -p sideload-windows
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/Sideload.exe dist/Sideload.exe
+          Get-Item dist/Sideload.exe | Format-List Name, Length
+
+      # Start it the way a person would (without the window, which a runner can't show) and
+      # check the page and its API answer.
+      - name: Check Sideload.exe starts and answers
+        run: |
+          $env:SIDELOAD_NO_WINDOW = "1"
+          $env:SIDELOAD_PORT = "8765"
+          $p = Start-Process -FilePath dist/Sideload.exe -PassThru
+          $log = Join-Path $env:APPDATA "Sideload/sideload.log"
+          $url = $null
+          for ($i = 0; $i -lt 30 -and -not $url; $i++) {
+            Start-Sleep -Seconds 1
+            if (Test-Path $log) { $url = (Select-String -Path $log -Pattern "http://127\.0\.0\.1:\d+/\?t=\w+").Matches.Value | Select-Object -First 1 }
+          }
+          if (-not $url) { Get-Content $log -ErrorAction SilentlyContinue; throw "Sideload.exe didn't start" }
+          Write-Host "Started at $url"
+          $token = ($url -split "t=")[1]
+          $page = Invoke-WebRequest -UseBasicParsing $url
+          if ($page.Content -notmatch "Plug in your iPhone") { throw "The page didn't load" }
+          $state = Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/state" -Headers @{ "x-sideload-token" = $token }
+          $state | ConvertTo-Json -Depth 4
+          if (-not $state.windows) { throw "Not running as the Windows build" }
+          try { Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8765/api/state" | Out-Null; throw "API answered without the token" }
+          catch { if ($_.Exception.Response.StatusCode.value__ -ne 403) { throw } }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Upload Sideload.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sideload-Windows
+          path: sideload/dist/Sideload.exe
+          if-no-files-found: error
+
+      # The website's /pc download link always serves the newest release's Sideload.exe.
+      - name: Publish as the latest release (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "windows-build-${{ github.run_number }}"
+          gh release create $tag dist/Sideload.exe `
+            --repo "${{ github.repository }}" `
+            --target "${{ github.sha }}" `
+            --title "Sideload for Windows — build ${{ github.run_number }}" `
+            --notes "The newest Windows build from main. Needs Windows 10 or 11 (64-bit) and the free Apple Devices app from the Microsoft Store." `
+            --latest
